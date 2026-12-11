@@ -1,0 +1,14 @@
+{
+  "d_state": 32,
+  "prompt_len": 512,
+  "sid_levels": 4,
+  "beam_max": 512,
+  "full_state_kb": 2048.0,
+  "shared_rec_kb": 178.6,
+  "live_nodes": 667,
+  "beam_x_depth": 1536,
+  "extra_copy_frac": 0.744,
+  "div_rank_max": 3,
+  "rank_bound": 3,
+  "rank_ok": "yes"
+}

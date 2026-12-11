@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Beam Tree Redundancy in a Toy Recurrent Decoder</title>
+<style>
+body{font:17px/1.55 Georgia,serif;max-width:760px;margin:2.2rem auto;padding:0 1rem;color:#111}
+h1{font-size:1.7rem;margin-bottom:.2rem}h2{font-size:1.15rem;margin-top:2rem;border-bottom:1px solid #ccc}
+table{border-collapse:collapse}td{border:1px solid #bbb;padding:.25rem .6rem;font:15px ui-monospace,Menlo,monospace}
+img,video{max-width:100%;height:auto}.note{background:#f4f4f4;padding:.7rem 1rem;border-left:4px solid #999}
+a{color:#0b4f9c}footer{margin-top:2.5rem;color:#555;font-size:.9rem}
+</style></head><body>
+<h1>Beam Tree Redundancy in a Toy Recurrent Decoder</h1>
+<p>A toy gated delta rule beam search on synthetic data that measures how much per-beam recurrent state is redundant. It looks at storage, the copies that global selection forces, and the low rank of each beam&#x27;s difference from the shared prompt state.</p>
+<p class="note">A small toy illustration on synthetic data. Inspired by Yang et al., OneLA: Scaling Linear-Attention Decoding to Large Beams in Generative Recommendation (arXiv:2609.12399).
+It is not a reproduction of that paper and does not use its data or results.</p>
+<h2>What the demo does</h2><p>A tiny one head gated delta rule layer (d = 32) reads a synthetic 512 token prompt. A plain beam search then generates 4 token semantic IDs (64 codes per level) at beam widths 8 to 512, and every beam keeps its own full recurrent state. The script measures three things. (a) Storage for one full state per beam, next to the byte size of the information that actually differs between beams (the shared prompt state plus the transition records on live beam paths). (b) The fraction of extra state copies that global selection forces when one parent gets several children. (c) Singular values of each beam state minus the gated shared state, checking numerically that the rank stays at or below the number of decode transitions. It uses only the standard library. matplotlib draws the figure when it is installed. Otherwise a built in PNG writer draws it, so the demo also runs on a bare Python.</p>
+<h2>What it showed (synthetic data, one toy setup)</h2>
+<table><tr><td>State dimension of the toy layer</td><td>32</td></tr><tr><td>Synthetic prompt length (tokens)</td><td>512</td></tr><tr><td>Semantic ID levels (tokens per ID)</td><td>4</td></tr><tr><td>Largest beam width tested</td><td>512</td></tr><tr><td>Full state per beam, total storage (KB)</td><td>2048.0</td></tr><tr><td>Shared prompt state plus live records (KB)</td><td>178.6</td></tr><tr><td>Transition records on live beam paths</td><td>667</td></tr><tr><td>Beam width times depth (records if unshared)</td><td>1536</td></tr><tr><td>Fraction of extra state copies at step 3</td><td>0.744</td></tr><tr><td>Largest rank of beam state minus shared state</td><td>3</td></tr><tr><td>Rank bound (number of decode transitions)</td><td>3</td></tr><tr><td>Every checked rank within its bound</td><td>yes</td></tr></table>
+<ul><li>In this toy run at beam width 512, storing one full recurrent state per beam took 2048.0 KB, while the shared prompt state plus the transition records on live beam paths took 178.6 KB.</li><li>At that width there were 667 live transition records, compared with 1536 for beam width times depth, because many beams share parts of their paths.</li><li>The fraction of extra state copies forced by global selection at step 3 grew with beam width, from 0.250 at width 8 to 0.744 at width 512.</li><li>For the top 4 beams at width 64, each beam state minus the gated shared state had rank at most 3 after 3 transitions, and every depth stayed within its bound.</li></ul>
+<p><img src="figure.png" alt="Figure from the demo run (synthetic data)"></p>
+
+<h2>Limits</h2><ul><li>Everything runs on synthetic data the script generates, with a tiny one head layer (d = 32) and toy sizes. It does not use the paper&#x27;s data, models or settings.</li><li>This is a single small run, not a test of the paper&#x27;s method. It does not measure speed, memory on real hardware, or output quality.</li><li>The rank check covers only the top 4 beams at one beam width (64), so it is a numerical spot check, not a proof.</li></ul>
+<h2>A small project we could try</h2>
+<p><strong>How beam tree shape sets recurrent state cost in generative recommendation</strong>. In large-beam generative recommendation with a recurrent linear attention layer, how do beam width, semantic ID length and score sharpness shape the live beam tree? And can simple tree statistics predict the state storage and copy traffic a decoder has to handle?</p>
+<ol><li>Week 1: extend the toy to sweep semantic ID length, codebook size and score temperature, logging live records and parent sharing per step.</li><li>Week 2: fit a small analytic model of live records and extra copies as functions of width, depth and score entropy.</li><li>Week 3: test the model on beam trees from a small public generative retrieval setup trained on a public dataset.</li><li>Week 4: write a short note with the model, plots, and the regimes where it breaks down.</li></ol>
+<p><a href="proposal.pdf">Proposal as a one-page PDF</a></p>
+<h2>Code</h2><p><a href="https://github.com/aarushkandukoori/beam-tree-state-redundancy-toy-2399">https://github.com/aarushkandukoori/beam-tree-state-redundancy-toy-2399</a> (MIT license). Run it with
+<code>python3 src/run_demo.py</code>.</p>
+<footer>Made by Aarush Kandukoori, Carnegie Mellon University. Contact: akanduko@andrew.cmu.edu</footer>
+</body></html>
